@@ -1,0 +1,20 @@
+{
+	admin off
+	auto_https off
+}
+
+# One public port: the game page, and /ws passed through to the match server.
+:{$PORT:10000} {
+	handle /ws {
+		reverse_proxy 127.0.0.1:9080 {
+			flush_interval -1
+		}
+	}
+	handle {
+		root * {$SITE:/app/site}
+		header Cache-Control "no-cache"
+		file_server {
+			precompressed gzip
+		}
+	}
+}
